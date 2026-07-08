@@ -413,6 +413,11 @@ static void run_inference(fllama_inference_request request,
       task.params.chat_parser_params = parser_params;
     }
 
+    log_message("[fllama-diag] n_ctx=" + std::to_string(params.n_ctx) +
+                    " n_parallel=" + std::to_string(params.n_parallel) +
+                    " n_predict=" + std::to_string(task.params.n_predict),
+                request.dart_logger);
+
     reader.post_task(std::move(task));
 
     // ── 6. Read results, invoke callbacks ─────────────────────────────
@@ -515,6 +520,10 @@ static void run_inference(fllama_inference_request request,
     }
 
     // Cancelled or exhausted without final result.
+    log_message("[fllama-diag] EXHAUSTED without final result: full_content=" +
+                    std::to_string(full_content.size()) + " chars, cancelled=" +
+                    std::to_string(should_stop()),
+                request.dart_logger);
     emit_inference_callback(callback, full_content, last_json, true);
     g_mgr.clear_cancel(rid);
     g_mgr.unregister_request_thread(rid);

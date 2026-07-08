@@ -52,7 +52,10 @@ struct ServerResources {
 // ---------------------------------------------------------------------------
 class ServerManager {
 public:
-  static constexpr int DEFAULT_N_PARALLEL = 4;
+  // On-device single-request usage: keep the whole context in one slot.
+  // Upstream default 4 splits n_ctx into n_ctx/4 per slot, starving
+  // multimodal (image + long JSON) generations and truncating output.
+  static constexpr int DEFAULT_N_PARALLEL = 1;
   static int MODEL_INACTIVITY_TIMEOUT_SEC;
   static int CLEANUP_INTERVAL_SEC;
 
